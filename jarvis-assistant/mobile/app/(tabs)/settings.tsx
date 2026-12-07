@@ -1,0 +1,17 @@
+import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
+import { useState } from 'react';
+import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { Bell, ChevronRight, Cloud, Fingerprint, Mic, Radio, Settings2, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { COLORS, Header, Screen, SectionLabel, styles } from '@/src/ui';
+
+export default function SettingsScreen() {
+  const [notice, setNotice] = useState('');
+  const show = (text: string) => { setNotice(text); setTimeout(() => setNotice(''), 2400); };
+  const enableNotifications = async () => {
+    if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('aster-reminders', { name: 'Aster 提醒', importance: AndroidImportance.HIGH });
+    const { status } = await Notifications.requestPermissionsAsync();
+    if (status === 'granted') show('提醒权限已开启'); else Alert.alert('提醒未开启', '请在系统设置中允许 Aster 发送通知。');
+  };
+  return <Screen><Header title="设置" subtitle="让 Aster 更贴合你的节奏" action={<Settings2 size={20} color={COLORS.ink} />} /><View style={styles.settingsProfile}><View style={styles.profileAvatar}><Text style={styles.profileAvatarText}>LY</Text></View><View><Text style={styles.profileName}>林一</Text><Text style={styles.profileSubtitle}>本地原型账户 · 尚未登录</Text></View><ChevronRight size={17} color="#9da4ab" /></View><SectionLabel>DEVICE</SectionLabel><View style={styles.settingsGroup}><Pressable style={styles.settingsRow} onPress={enableNotifications}><View style={styles.settingsIcon}><Bell size={17} color="#7e8d1c" /></View><View style={styles.settingsCopy}><Text style={styles.settingsTitle}>事项提醒</Text><Text style={styles.settingsText}>开启系统通知和阶段提醒</Text></View><Text style={styles.settingsValue}>设置</Text></Pressable><Pressable style={styles.settingsRow} onPress={() => show('语音入口已就绪')}><View style={[styles.settingsIcon, { backgroundColor: '#e6eef8' }]}><Mic size={17} color="#4d769e" /></View><View style={styles.settingsCopy}><Text style={styles.settingsTitle}>语音入口</Text><Text style={styles.settingsText}>为后续语音输入保留权限入口</Text></View><Text style={styles.settingsValue}>未开启</Text></Pressable><Pressable style={styles.settingsRow} onPress={() => show('生物识别将在登录后启用')}><View style={[styles.settingsIcon, { backgroundColor: '#fbe5d9' }]}><Fingerprint size={17} color="#a9684e" /></View><View style={styles.settingsCopy}><Text style={styles.settingsTitle}>私人空间锁定</Text><Text style={styles.settingsText}>使用设备生物识别保护私人内容</Text></View><ChevronRight size={17} color="#a4abb1" /></Pressable></View><SectionLabel>CONNECTION</SectionLabel><View style={styles.connectionCard}><View style={styles.connectionIcon}><Cloud size={18} color="#6f8215" /></View><View style={styles.settingsCopy}><Text style={styles.settingsTitle}>模型服务</Text><Text style={styles.settingsText}>EXPO_PUBLIC_API_URL 未配置，当前使用本地流程草案</Text></View><View style={styles.offlineDot} /></View><View style={styles.privacyBlock}><ShieldCheck size={18} color="#718710" /><View style={styles.settingsCopy}><Text style={styles.settingsTitle}>隐私边界</Text><Text style={styles.settingsText}>私人事项只保存到本机。共享项目接入服务端后才会同步给参与人。</Text></View></View><View style={styles.deviceHint}><Smartphone size={16} color="#9ca4ad" /><Text style={styles.deviceHintText}>当前设备：{Platform.OS === 'ios' ? 'iPhone / iPad' : Platform.OS === 'android' ? 'Android' : 'Web 预览'}</Text><Radio size={14} color="#8fa328" /></View>{notice && <View style={styles.toast}><Text style={styles.toastText}>{notice}</Text></View>}</Screen>;
+}

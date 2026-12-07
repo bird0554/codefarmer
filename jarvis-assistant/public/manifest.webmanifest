@@ -1,0 +1,9 @@
+{
+  "name": "Aster 个人管家",
+  "short_name": "Aster",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f1e9",
+  "theme_color": "#111a2c",
+  "icons": []
+}
